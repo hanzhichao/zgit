@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Background gradient: deep navy to indigo -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <!-- Branch line glow -->
+    <linearGradient id="branch1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5b4fc"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="branch2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <linearGradient id="merge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded square background -->
+  <rect width="512" height="512" rx="112" ry="112" fill="url(#bg)"/>
+
+  <!-- Subtle inner shadow ring -->
+  <rect width="512" height="512" rx="112" ry="112" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+
+  <!--
+    Git graph layout:
+    - Main branch (vertical, indigo): x=176, from y=120 to y=392
+    - Feature branch (curves right then merges back): x=336, from y=168 to y=300
+    - Commit dots on main: y=152, y=256, y=360
+    - Commit dot on feature: y=230
+    - Branch-off at y=152→168, merge at y=300→360
+  -->
+
+  <!-- Main branch line -->
+  <line x1="176" y1="128" x2="176" y2="384" stroke="url(#branch1)" stroke-width="6" stroke-linecap="round" filter="url(#softglow)"/>
+
+  <!-- Feature branch line (vertical segment) -->
+  <line x1="336" y1="192" x2="336" y2="296" stroke="url(#branch2)" stroke-width="6" stroke-linecap="round" filter="url(#softglow)"/>
+
+  <!-- Branch-off curve: main (176,176) → feature (336,192) -->
+  <path d="M176,176 C176,216 336,176 336,216" fill="none" stroke="url(#branch2)" stroke-width="6" stroke-linecap="round" filter="url(#softglow)"/>
+
+  <!-- Merge curve: feature (336,296) → main (176,320) -->
+  <path d="M336,296 C336,336 176,296 176,336" fill="none" stroke="url(#merge)" stroke-width="6" stroke-linecap="round" filter="url(#softglow)"/>
+
+  <!-- Commit dots on main branch -->
+  <!-- Top commit -->
+  <circle cx="176" cy="144" r="14" fill="#1e1b4b"/>
+  <circle cx="176" cy="144" r="14" fill="none" stroke="#a5b4fc" stroke-width="5" filter="url(#softglow)"/>
+  <circle cx="176" cy="144" r="5" fill="#a5b4fc"/>
+
+  <!-- Middle-low commit (merge point area) -->
+  <circle cx="176" cy="256" r="14" fill="#1e1b4b"/>
+  <circle cx="176" cy="256" r="14" fill="none" stroke="#818cf8" stroke-width="5" filter="url(#softglow)"/>
+  <circle cx="176" cy="256" r="5" fill="#818cf8"/>
+
+  <!-- Bottom commit (post-merge) -->
+  <circle cx="176" cy="352" r="14" fill="#1e1b4b"/>
+  <circle cx="176" cy="352" r="14" fill="none" stroke="url(#merge)" stroke-width="5" filter="url(#softglow)"/>
+  <circle cx="176" cy="352" r="5" fill="#f472b6"/>
+
+  <!-- Feature branch commit -->
+  <circle cx="336" cy="240" r="14" fill="#1e1b4b"/>
+  <circle cx="336" cy="240" r="14" fill="none" stroke="#34d399" stroke-width="5" filter="url(#softglow)"/>
+  <circle cx="336" cy="240" r="5" fill="#34d399"/>
+</svg>

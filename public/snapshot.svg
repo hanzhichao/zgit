@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" font-family="'SF Pro Text', -apple-system, 'Helvetica Neue', Arial, sans-serif">
+  <!-- Window background -->
+  <rect width="1280" height="800" fill="#f5f5f5" rx="12"/>
+
+  <!-- Window shadow -->
+  <rect x="2" y="4" width="1276" height="796" rx="12" fill="rgba(0,0,0,0.12)" filter="blur(8px)"/>
+
+  <!-- Window chrome -->
+  <rect width="1280" height="800" fill="white" rx="12"/>
+
+  <!-- Toolbar -->
+  <rect x="0" y="0" width="1280" height="40" fill="white" rx="0"/>
+  <rect x="0" y="39" width="1280" height="1" fill="#e5e7eb"/>
+
+  <!-- Traffic lights -->
+  <circle cx="20" cy="20" r="6" fill="#ff5f57"/>
+  <circle cx="40" cy="20" r="6" fill="#febc2e"/>
+  <circle cx="60" cy="20" r="6" fill="#28c840"/>
+
+  <!-- App name in toolbar -->
+  <text x="88" y="25" font-size="13" font-weight="700" fill="#111827">zgit</text>
+
+  <!-- Repo path in toolbar -->
+  <rect x="110" y="10" width="280" height="20" fill="#f9fafb" rx="4" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="120" y="24" font-size="10" fill="#6b7280" font-family="'SF Mono', 'Menlo', monospace">/Users/superhin/Projects/myapp</text>
+
+  <!-- Refresh button -->
+  <circle cx="414" cy="20" r="12" fill="transparent"/>
+  <text x="408" y="25" font-size="13" fill="#9ca3af">↻</text>
+
+  <!-- ──── LEFT SIDEBAR ──── -->
+  <rect x="0" y="40" width="220" height="760" fill="white"/>
+  <rect x="219" y="40" width="1" height="760" fill="#e5e7eb"/>
+
+  <!-- Sidebar header -->
+  <rect x="0" y="40" width="220" height="36" fill="white"/>
+  <rect x="0" y="75" width="220" height="1" fill="#f3f4f6"/>
+  <text x="12" y="58" font-size="10" font-weight="600" fill="#9ca3af" letter-spacing="0.08em">BRANCHES &amp; TAGS</text>
+
+  <!-- LOCAL section -->
+  <text x="10" y="98" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">▾</text>
+  <text x="24" y="98" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">LOCAL</text>
+  <text x="200" y="98" font-size="10" fill="#9ca3af" text-anchor="end">4</text>
+
+  <!-- main (HEAD) -->
+  <rect x="8" y="104" width="204" height="22" fill="#eff6ff" rx="4"/>
+  <circle cx="20" cy="115" r="3" fill="#fbbf24"/>
+  <text x="28" y="119" font-size="11" fill="#1d4ed8" font-weight="500">main</text>
+
+  <!-- feature/auth -->
+  <rect x="8" y="128" width="204" height="22" fill="transparent" rx="4"/>
+  <text x="20" y="143" font-size="11" fill="#374151">feature/auth</text>
+
+  <!-- feature/dashboard -->
+  <rect x="8" y="152" width="204" height="22" fill="transparent" rx="4"/>
+  <text x="20" y="167" font-size="11" fill="#374151">feature/dashboard</text>
+
+  <!-- bugfix/login -->
+  <rect x="8" y="176" width="204" height="22" fill="transparent" rx="4"/>
+  <text x="20" y="191" font-size="11" fill="#374151">bugfix/login</text>
+
+  <!-- REMOTE section -->
+  <text x="10" y="218" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">▾</text>
+  <text x="24" y="218" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">REMOTE</text>
+  <text x="200" y="218" font-size="10" fill="#9ca3af" text-anchor="end">3</text>
+
+  <text x="20" y="239" font-size="11" fill="#374151">origin/main</text>
+  <text x="20" y="259" font-size="11" fill="#374151">origin/feature/auth</text>
+  <text x="20" y="279" font-size="11" fill="#374151">origin/develop</text>
+
+  <!-- TAGS section -->
+  <text x="10" y="308" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">▾</text>
+  <text x="24" y="308" font-size="10" font-weight="600" fill="#6b7280" letter-spacing="0.06em">TAGS</text>
+  <text x="200" y="308" font-size="10" fill="#9ca3af" text-anchor="end">2</text>
+
+  <text x="20" y="329" font-size="11" fill="#374151">v1.0.0</text>
+  <text x="20" y="349" font-size="11" fill="#374151">v0.9.1</text>
+
+  <!-- ──── MIDDLE PANEL: COMMIT HISTORY ──── -->
+  <rect x="220" y="40" width="620" height="760" fill="white"/>
+
+  <!-- Search bar -->
+  <rect x="228" y="48" width="480" height="24" fill="#f9fafb" rx="4" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="238" y="63" font-size="10" fill="#9ca3af">Search commits...</text>
+  <text x="680" y="63" font-size="10" fill="#9ca3af">24 commits</text>
+
+  <!-- Column headers -->
+  <rect x="220" y="76" width="620" height="26" fill="#f9fafb"/>
+  <rect x="220" y="101" width="620" height="1" fill="#e5e7eb"/>
+  <text x="232" y="92" font-size="10" font-weight="600" fill="#6b7280">Message</text>
+  <text x="608" y="92" font-size="10" font-weight="600" fill="#6b7280">Author</text>
+  <text x="712" y="92" font-size="10" font-weight="600" fill="#6b7280">Date</text>
+
+  <!-- Commit rows -->
+  <!-- Row 1 - SELECTED -->
+  <rect x="220" y="102" width="620" height="30" fill="#eff6ff"/>
+  <rect x="220" y="131" width="620" height="1" fill="#dbeafe"/>
+  <text x="232" y="120" font-size="10" fill="#93c5fd" font-family="'SF Mono','Menlo',monospace">9d58a13</text>
+  <rect x="285" y="109" width="52" height="14" fill="#dcfce7" rx="3" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="290" y="120" font-size="9" fill="#15803d" font-weight="500">main</text>
+  <rect x="341" y="109" width="80" height="14" fill="#fff7ed" rx="3" stroke="#fed7aa" stroke-width="1"/>
+  <text x="346" y="120" font-size="9" fill="#c2410c" font-weight="500">origin/main</text>
+  <text x="428" y="120" font-size="11" fill="#1e40af" font-weight="500">fix(security): CORS whitelist, httpOnly cookie</text>
+  <text x="608" y="120" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="120" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/28 17:07</text>
+
+  <!-- Row 2 -->
+  <rect x="220" y="132" width="620" height="30" fill="white"/>
+  <rect x="220" y="161" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="150" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">2472bf3</text>
+  <text x="285" y="150" font-size="11" fill="#374151">fix: db init when start again</text>
+  <text x="608" y="150" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="150" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 19:27</text>
+
+  <!-- Row 3 -->
+  <rect x="220" y="162" width="620" height="30" fill="white"/>
+  <rect x="220" y="191" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="180" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">9ab851a</text>
+  <text x="285" y="180" font-size="11" fill="#374151">feat: 添加启动脚本</text>
+  <text x="608" y="180" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="180" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 18:19</text>
+
+  <!-- Row 4 -->
+  <rect x="220" y="192" width="620" height="30" fill="white"/>
+  <rect x="220" y="221" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="210" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">f2fcf0f</text>
+  <text x="285" y="210" font-size="11" fill="#374151">fix: pm2 config</text>
+  <text x="608" y="210" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="210" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 18:10</text>
+
+  <!-- Row 5 -->
+  <rect x="220" y="222" width="620" height="30" fill="white"/>
+  <rect x="220" y="251" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="240" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">d977f18</text>
+  <text x="285" y="240" font-size="11" fill="#374151">fix: pm2 config</text>
+  <text x="608" y="240" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="240" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 18:08</text>
+
+  <!-- Row 6 -->
+  <rect x="220" y="252" width="620" height="30" fill="white"/>
+  <rect x="220" y="281" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="270" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">ae6f7ee</text>
+  <text x="285" y="270" font-size="11" fill="#374151">fix: pm2 config</text>
+  <text x="608" y="270" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="270" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 18:05</text>
+
+  <!-- Row 7 -->
+  <rect x="220" y="282" width="620" height="30" fill="white"/>
+  <rect x="220" y="311" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="300" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">131c0f2</text>
+  <text x="285" y="300" font-size="11" fill="#374151">feat: 增加pm2配置</text>
+  <text x="608" y="300" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="300" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 17:59</text>
+
+  <!-- Row 8 -->
+  <rect x="220" y="312" width="620" height="30" fill="white"/>
+  <rect x="220" y="341" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="330" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">d7b0a2c</text>
+  <text x="285" y="330" font-size="11" fill="#374151">feat: 增加Dashboard页面</text>
+  <text x="608" y="330" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="330" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/21 16:58</text>
+
+  <!-- Row 9 -->
+  <rect x="220" y="342" width="620" height="30" fill="white"/>
+  <rect x="220" y="371" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="360" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">b8c760d</text>
+  <text x="285" y="360" font-size="11" fill="#374151">feat: 增加页面及元素截图</text>
+  <text x="608" y="360" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="360" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/20 10:23</text>
+
+  <!-- Row 10 -->
+  <rect x="220" y="372" width="620" height="30" fill="white"/>
+  <rect x="220" y="401" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="390" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">cc05cb4</text>
+  <text x="285" y="390" font-size="11" fill="#374151">feat: 增加设置页面</text>
+  <text x="608" y="390" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="390" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/20 14:20</text>
+
+  <!-- More rows fading... -->
+  <rect x="220" y="402" width="620" height="30" fill="white"/>
+  <rect x="220" y="431" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="420" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">cd0bf13</text>
+  <text x="285" y="420" font-size="11" fill="#374151">feat: 增加pages和apis</text>
+  <text x="608" y="420" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="420" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/19 18:50</text>
+
+  <rect x="220" y="432" width="620" height="30" fill="white"/>
+  <rect x="220" y="461" width="620" height="1" fill="#f3f4f6"/>
+  <text x="232" y="450" font-size="10" fill="#d1d5db" font-family="'SF Mono','Menlo',monospace">e8c5114</text>
+  <text x="285" y="450" font-size="11" fill="#374151">feat: release v0.1.0</text>
+  <text x="608" y="450" font-size="10" fill="#6b7280">hzc</text>
+  <text x="668" y="450" font-size="9" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">2026/05/14 15:47</text>
+
+  <!-- ──── RIGHT PANEL: COMMIT DETAIL ──── -->
+  <rect x="840" y="40" width="440" height="760" fill="white"/>
+  <rect x="840" y="40" width="1" height="760" fill="#e5e7eb"/>
+
+  <!-- Commit header -->
+  <rect x="840" y="40" width="440" height="82" fill="#f9fafb"/>
+  <rect x="840" y="121" width="440" height="1" fill="#e5e7eb"/>
+
+  <text x="852" y="62" font-size="12" font-weight="500" fill="#111827">fix(security): CORS whitelist, httpOnly cookie,</text>
+  <text x="852" y="78" font-size="12" font-weight="500" fill="#111827">AES-256-GCM env encryption</text>
+
+  <text x="852" y="98" font-size="10" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace">9d58a133</text>
+  <text x="908" y="98" font-size="10" fill="#374151" font-weight="500">hzc</text>
+  <text x="944" y="98" font-size="10" fill="#6b7280">&lt;hzc@example.com&gt;</text>
+  <text x="1228" y="98" font-size="10" fill="#9ca3af" text-anchor="end">May 28, 2026</text>
+
+  <text x="852" y="114" font-size="10" fill="#16a34a">+127</text>
+  <text x="876" y="114" font-size="10" fill="#dc2626">-43</text>
+  <text x="900" y="114" font-size="10" fill="#6b7280">8 files changed</text>
+
+  <!-- File list -->
+  <rect x="840" y="122" width="440" height="208" fill="white"/>
+  <rect x="840" y="329" width="440" height="1" fill="#e5e7eb"/>
+
+  <!-- File rows -->
+  <!-- src/middleware.ts - selected -->
+  <rect x="840" y="122" width="440" height="26" fill="#eff6ff"/>
+  <rect x="840" y="147" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="139" font-size="11" fill="#3b82f6">〜</text>
+  <text x="874" y="139" font-size="11" fill="#374151">src/middleware.ts</text>
+  <text x="1254" y="139" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+42</text>
+  <text x="1272" y="139" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-12</text>
+
+  <rect x="840" y="148" width="440" height="26" fill="white"/>
+  <rect x="840" y="173" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="165" font-size="11" fill="#16a34a">+</text>
+  <text x="874" y="165" font-size="11" fill="#374151">src/lib/crypto.ts</text>
+  <text x="1254" y="165" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+38</text>
+  <text x="1272" y="165" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-0</text>
+
+  <rect x="840" y="174" width="440" height="26" fill="white"/>
+  <rect x="840" y="199" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="191" font-size="11" fill="#3b82f6">〜</text>
+  <text x="874" y="191" font-size="11" fill="#374151">src/app/api/auth/route.ts</text>
+  <text x="1254" y="191" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+21</text>
+  <text x="1272" y="191" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-8</text>
+
+  <rect x="840" y="200" width="440" height="26" fill="white"/>
+  <rect x="840" y="225" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="217" font-size="11" fill="#3b82f6">〜</text>
+  <text x="874" y="217" font-size="11" fill="#374151">.env.example</text>
+  <text x="1254" y="217" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+12</text>
+  <text x="1272" y="217" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-3</text>
+
+  <rect x="840" y="226" width="440" height="26" fill="white"/>
+  <rect x="840" y="251" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="243" font-size="11" fill="#3b82f6">〜</text>
+  <text x="874" y="243" font-size="11" fill="#374151">next.config.ts</text>
+  <text x="1254" y="243" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+8</text>
+  <text x="1272" y="243" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-5</text>
+
+  <rect x="840" y="252" width="440" height="26" fill="white"/>
+  <rect x="840" y="277" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="269" font-size="11" fill="#3b82f6">〜</text>
+  <text x="874" y="269" font-size="11" fill="#374151">package.json</text>
+  <text x="1254" y="269" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+4</text>
+  <text x="1272" y="269" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-0</text>
+
+  <rect x="840" y="278" width="440" height="26" fill="white"/>
+  <rect x="840" y="303" width="440" height="1" fill="#f3f4f6"/>
+  <text x="855" y="295" font-size="11" fill="#dc2626">−</text>
+  <text x="874" y="295" font-size="11" fill="#374151">src/lib/old-auth.ts</text>
+  <text x="1254" y="295" font-size="10" fill="#16a34a" text-anchor="end" font-family="'SF Mono','Menlo',monospace">+0</text>
+  <text x="1272" y="295" font-size="10" fill="#dc2626" text-anchor="end" font-family="'SF Mono','Menlo',monospace">-15</text>
+
+  <!-- Diff view -->
+  <!-- Hunk header -->
+  <rect x="840" y="330" width="440" height="22" fill="#eff6ff"/>
+  <text x="852" y="344" font-size="10" fill="#3b82f6" font-family="'SF Mono','Menlo',monospace">@@ -1,8 +1,52 @@ import { NextRequest } from...</text>
+
+  <!-- Diff lines -->
+  <rect x="840" y="352" width="440" height="18" fill="white"/>
+  <text x="852" y="364" font-size="10" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace"> 1     1   import { NextRequest, NextResponse }</text>
+
+  <rect x="840" y="370" width="440" height="18" fill="white"/>
+  <text x="852" y="382" font-size="10" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace"> 2     2   import { corsHeaders } from './config'</text>
+
+  <rect x="840" y="388" width="440" height="18" fill="#fef2f2"/>
+  <text x="852" y="400" font-size="10" fill="#dc2626" font-family="'SF Mono','Menlo',monospace"> 3         -const ALLOWED_ORIGINS = ['*']</text>
+
+  <rect x="840" y="406" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="418" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">       4   +const ALLOWED_ORIGINS = process.env</text>
+
+  <rect x="840" y="424" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="436" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">       5   +  .CORS_ORIGINS?.split(',') ?? []</text>
+
+  <rect x="840" y="442" width="440" height="18" fill="white"/>
+  <text x="852" y="454" font-size="10" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace"> 4     6   </text>
+
+  <rect x="840" y="460" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="472" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">       7   +export function middleware(req: Next</text>
+
+  <rect x="840" y="478" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="490" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">       8   +  const origin = req.headers.get(</text>
+
+  <rect x="840" y="496" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="508" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">       9   +  if (!ALLOWED_ORIGINS.includes(</text>
+
+  <rect x="840" y="514" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="526" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">      10   +    return new NextResponse(null,</text>
+
+  <rect x="840" y="532" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="544" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">      11   +      { status: 403, headers: cors</text>
+
+  <rect x="840" y="550" width="440" height="18" fill="white"/>
+  <text x="852" y="562" font-size="10" fill="#9ca3af" font-family="'SF Mono','Menlo',monospace"> 5    12     }</text>
+
+  <rect x="840" y="568" width="440" height="18" fill="#fef2f2"/>
+  <text x="852" y="580" font-size="10" fill="#dc2626" font-family="'SF Mono','Menlo',monospace"> 6         -  res.headers.set('Set-Cookie', ...</text>
+
+  <rect x="840" y="586" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="598" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">      13   +  res.cookies.set('token', value,</text>
+
+  <rect x="840" y="604" width="440" height="18" fill="#f0fdf4"/>
+  <text x="852" y="616" font-size="10" fill="#16a34a" font-family="'SF Mono','Menlo',monospace">      14   +    { httpOnly: true, sameSite: 's</text>
+
+  <!-- Bottom separator line -->
+  <rect x="0" y="799" width="1280" height="1" fill="#e5e7eb"/>
+
+  <!-- Resizer handles (subtle visual cues) -->
+  <rect x="218" y="380" width="4" height="40" rx="2" fill="#d1d5db"/>
+  <rect x="838" y="380" width="4" height="40" rx="2" fill="#d1d5db"/>
+</svg>
