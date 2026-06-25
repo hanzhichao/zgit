@@ -1,11 +1,11 @@
-use git2::{BranchType, Oid, Repository, Sort};
+use git2::{BranchType, IndexAddOption, Oid, Repository, Sort};
 use std::cell::RefCell;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BranchInfo {
     pub name: String,
-    pub kind: String, // "local" | "remote"
+    pub kind: String,
     pub is_head: bool,
     pub target_hash: Option<String>,
 }
@@ -26,7 +26,7 @@ pub struct CommitInfo {
 pub struct FileChange {
     pub path: String,
     pub old_path: Option<String>,
-    pub status: String, // "added" | "deleted" | "modified" | "renamed" | "untracked"
+    pub status: String,
     pub additions: usize,
     pub deletions: usize,
 }
@@ -46,7 +46,7 @@ pub struct DiffHunk {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct DiffLine {
     pub content: String,
-    pub line_type: String, // "context" | "addition" | "deletion"
+    pub line_type: String,
     pub old_lineno: Option<u32>,
     pub new_lineno: Option<u32>,
 }
@@ -57,9 +57,29 @@ pub struct FileDiff {
     pub hunks: Vec<DiffHunk>,
 }
 
+/// Working-tree status entry
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct StatusEntry {
+    pub path: String,
+    pub staged: bool,
+    pub status: String, // "added"|"modified"|"deleted"|"renamed"|"untracked"|"conflicted"
+}
+
+/// Info about the current branch / ahead-behind for push UI
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct RepoStatus {
+    pub branch: String,
+    pub remote: Option<String>,
+    pub ahead: usize,
+    pub behind: usize,
+    pub has_remote: bool,
+}
+
 fn map_err(e: git2::Error) -> String {
     e.to_string()
 }
+
+// ─── existing commands ────────────────────────────────────────────────────────
 
 #[tauri::command]
 fn git_open(path: String) -> Result<bool, String> {
@@ -87,15 +107,9 @@ fn git_branches(path: String) -> Result<Vec<BranchInfo>, String> {
             .map(|(h, t)| h == t)
             .unwrap_or(false)
             && btype == BranchType::Local;
-        branches.push(BranchInfo {
-            name,
-            kind,
-            is_head,
-            target_hash,
-        });
+        branches.push(BranchInfo { name, kind, is_head, target_hash });
     }
 
-    // Get tags
     let tag_names = repo.tag_names(None).map_err(map_err)?;
     for tag in tag_names.iter().flatten() {
         let target_hash = repo
@@ -126,17 +140,14 @@ fn git_commits(
     revwalk.set_sorting(Sort::TIME | Sort::TOPOLOGICAL).map_err(map_err)?;
 
     if let Some(ref branch_name) = branch {
-        let oid = repo
-            .revparse_single(branch_name)
-            .map_err(map_err)?
-            .id();
+        let oid = repo.revparse_single(branch_name).map_err(map_err)?.id();
         revwalk.push(oid).map_err(map_err)?;
     } else {
         revwalk.push_head().map_err(map_err)?;
     }
 
-    // Build a ref map: hash -> list of ref names
-    let mut ref_map: std::collections::HashMap<String, Vec<String>> = std::collections::HashMap::new();
+    let mut ref_map: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
     for reference in repo.references().map_err(map_err)? {
         let reference = reference.map_err(map_err)?;
         if let (Some(name), Some(oid)) = (reference.shorthand(), reference.target()) {
@@ -184,7 +195,6 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
     let message = commit.summary().unwrap_or("").to_string();
     let author = commit.author();
     let short_hash = hash[..8].to_string();
-    let refs: Vec<String> = vec![];
     let parent_hashes: Vec<String> = commit.parent_ids().map(|p| p.to_string()).collect();
 
     let commit_info = CommitInfo {
@@ -194,7 +204,7 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
         author: author.name().unwrap_or("").to_string(),
         author_email: author.email().unwrap_or("").to_string(),
         timestamp: commit.time().seconds(),
-        refs,
+        refs: vec![],
         parent_hashes,
     };
 
@@ -205,9 +215,6 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
     let diff = repo
         .diff_tree_to_tree(old_tree.as_ref(), new_tree.as_ref(), Some(&mut diff_opts))
         .map_err(map_err)?;
-
-    let stats = diff.stats().map_err(map_err)?;
-    let _ = stats;
 
     let mut files: Vec<FileChange> = Vec::new();
     diff.foreach(
@@ -227,30 +234,16 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
                 .unwrap_or("")
                 .to_string();
             let old_path = if status == "renamed" {
-                delta
-                    .old_file()
-                    .path()
-                    .and_then(|p| p.to_str())
-                    .map(|s| s.to_string())
+                delta.old_file().path().and_then(|p| p.to_str()).map(|s| s.to_string())
             } else {
                 None
             };
-            files.push(FileChange {
-                path,
-                old_path,
-                status: status.to_string(),
-                additions: 0,
-                deletions: 0,
-            });
+            files.push(FileChange { path, old_path, status: status.to_string(), additions: 0, deletions: 0 });
             true
         },
-        None,
-        None,
-        None,
-    )
-    .map_err(map_err)?;
+        None, None, None,
+    ).map_err(map_err)?;
 
-    // Get line stats per file
     let mut file_stats: std::collections::HashMap<String, (usize, usize)> =
         std::collections::HashMap::new();
     diff.foreach(
@@ -273,8 +266,7 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
             }
             true
         }),
-    )
-    .ok();
+    ).ok();
 
     for fc in &mut files {
         if let Some((add, del)) = file_stats.get(&fc.path) {
@@ -283,18 +275,11 @@ fn git_commit_detail(path: String, hash: String) -> Result<CommitDetail, String>
         }
     }
 
-    Ok(CommitDetail {
-        commit: commit_info,
-        files,
-    })
+    Ok(CommitDetail { commit: commit_info, files })
 }
 
 #[tauri::command]
-fn git_file_diff(
-    path: String,
-    hash: String,
-    file_path: String,
-) -> Result<FileDiff, String> {
+fn git_file_diff(path: String, hash: String, file_path: String) -> Result<FileDiff, String> {
     let repo = Repository::open(&path).map_err(map_err)?;
     let oid = Oid::from_str(&hash).map_err(map_err)?;
     let commit = repo.find_commit(oid).map_err(map_err)?;
@@ -308,6 +293,198 @@ fn git_file_diff(
         .diff_tree_to_tree(old_tree.as_ref(), new_tree.as_ref(), Some(&mut diff_opts))
         .map_err(map_err)?;
 
+    collect_hunks(diff)
+        .map(|hunks| FileDiff { path: file_path, hunks })
+}
+
+// ─── new commands ─────────────────────────────────────────────────────────────
+
+/// Get working-tree and index status
+#[tauri::command]
+fn git_status(path: String) -> Result<Vec<StatusEntry>, String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+
+    let mut opts = git2::StatusOptions::new();
+    opts.include_untracked(true)
+        .recurse_untracked_dirs(true)
+        .include_ignored(false);
+
+    let statuses = repo.statuses(Some(&mut opts)).map_err(map_err)?;
+    let mut entries: Vec<StatusEntry> = Vec::new();
+
+    for entry in statuses.iter() {
+        let s = entry.status();
+        let file_path = entry.path().unwrap_or("").to_string();
+
+        // staged (index) changes
+        if s.contains(git2::Status::INDEX_NEW) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: true, status: "added".into() });
+        } else if s.contains(git2::Status::INDEX_MODIFIED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: true, status: "modified".into() });
+        } else if s.contains(git2::Status::INDEX_DELETED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: true, status: "deleted".into() });
+        } else if s.contains(git2::Status::INDEX_RENAMED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: true, status: "renamed".into() });
+        }
+
+        // working-tree (unstaged) changes
+        if s.contains(git2::Status::WT_MODIFIED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: false, status: "modified".into() });
+        } else if s.contains(git2::Status::WT_DELETED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: false, status: "deleted".into() });
+        } else if s.contains(git2::Status::WT_NEW) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: false, status: "untracked".into() });
+        } else if s.contains(git2::Status::WT_RENAMED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: false, status: "renamed".into() });
+        }
+
+        if s.contains(git2::Status::CONFLICTED) {
+            entries.push(StatusEntry { path: file_path.clone(), staged: false, status: "conflicted".into() });
+        }
+    }
+
+    Ok(entries)
+}
+
+/// Diff for a working-tree (unstaged) or index (staged) file
+#[tauri::command]
+fn git_workdir_diff(path: String, file_path: String, staged: bool) -> Result<FileDiff, String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+
+    let mut diff_opts = git2::DiffOptions::new();
+    diff_opts.pathspec(&file_path);
+
+    let diff = if staged {
+        // index vs HEAD
+        let head_tree = repo.head().ok()
+            .and_then(|h| h.peel_to_tree().ok());
+        repo.diff_tree_to_index(head_tree.as_ref(), None, Some(&mut diff_opts))
+            .map_err(map_err)?
+    } else {
+        // working tree vs index
+        repo.diff_index_to_workdir(None, Some(&mut diff_opts))
+            .map_err(map_err)?
+    };
+
+    collect_hunks(diff)
+        .map(|hunks| FileDiff { path: file_path, hunks })
+}
+
+/// Stage a specific file (add to index)
+#[tauri::command]
+fn git_stage(path: String, file_path: String) -> Result<(), String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+    let mut index = repo.index().map_err(map_err)?;
+    index.add_path(std::path::Path::new(&file_path)).map_err(map_err)?;
+    index.write().map_err(map_err)
+}
+
+/// Unstage a file (reset HEAD -> index for that path)
+#[tauri::command]
+fn git_unstage(path: String, file_path: String) -> Result<(), String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+    let head = repo.head().map_err(map_err)?;
+    let head_commit = head.peel_to_commit().map_err(map_err)?;
+    repo.reset_default(Some(head_commit.as_object()), [&file_path]).map_err(map_err)
+}
+
+/// Stage all modified/new/deleted files
+#[tauri::command]
+fn git_stage_all(path: String) -> Result<(), String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+    let mut index = repo.index().map_err(map_err)?;
+    index.add_all(["*"].iter(), IndexAddOption::DEFAULT, None).map_err(map_err)?;
+    index.write().map_err(map_err)
+}
+
+/// Discard working-tree changes for a file (checkout from index)
+#[tauri::command]
+fn git_discard(path: String, file_path: String) -> Result<(), String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+    let mut checkout_opts = git2::build::CheckoutBuilder::new();
+    checkout_opts.path(&file_path).force();
+    repo.checkout_index(None, Some(&mut checkout_opts)).map_err(map_err)
+}
+
+/// Create a commit with the current index
+#[tauri::command]
+fn git_commit(path: String, message: String) -> Result<String, String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+
+    let config = repo.config().map_err(map_err)?;
+    let name = config.get_string("user.name").unwrap_or_else(|_| "Unknown".into());
+    let email = config.get_string("user.email").unwrap_or_else(|_| "unknown@example.com".into());
+
+    let sig = git2::Signature::now(&name, &email).map_err(map_err)?;
+    let mut index = repo.index().map_err(map_err)?;
+    let tree_oid = index.write_tree().map_err(map_err)?;
+    let tree = repo.find_tree(tree_oid).map_err(map_err)?;
+
+    let parent_commit = repo.head().ok()
+        .and_then(|h| h.peel_to_commit().ok());
+
+    let parents: Vec<&git2::Commit> = if let Some(ref p) = parent_commit {
+        vec![p]
+    } else {
+        vec![]
+    };
+
+    let oid = repo
+        .commit(Some("HEAD"), &sig, &sig, &message, &tree, &parents)
+        .map_err(map_err)?;
+
+    Ok(oid.to_string())
+}
+
+/// Push current branch to its remote using process::Command (handles SSH/HTTPS auth via system git)
+#[tauri::command]
+fn git_push(path: String, remote: String, branch: String) -> Result<String, String> {
+    let output = std::process::Command::new("git")
+        .args(["-C", &path, "push", &remote, &branch])
+        .output()
+        .map_err(|e| e.to_string())?;
+
+    if output.status.success() {
+        Ok(String::from_utf8_lossy(&output.stderr).to_string())
+    } else {
+        Err(String::from_utf8_lossy(&output.stderr).to_string())
+    }
+}
+
+/// Get ahead/behind counts and current branch name
+#[tauri::command]
+fn git_repo_status(path: String) -> Result<RepoStatus, String> {
+    let repo = Repository::open(&path).map_err(map_err)?;
+
+    let head = repo.head().map_err(map_err)?;
+    let branch = head.shorthand().unwrap_or("HEAD").to_string();
+
+    // Find upstream
+    let upstream_ref = repo
+        .find_branch(&branch, BranchType::Local)
+        .ok()
+        .and_then(|b| b.upstream().ok());
+
+    let (remote, ahead, behind, has_remote) = if let Some(upstream) = upstream_ref {
+        let upstream_name = upstream.name().ok().flatten().unwrap_or("").to_string();
+        let local_oid = head.target().unwrap_or(Oid::zero());
+        let upstream_oid = upstream.get().target().unwrap_or(Oid::zero());
+        let (ahead, behind) = repo
+            .graph_ahead_behind(local_oid, upstream_oid)
+            .unwrap_or((0, 0));
+        // Extract remote name from "origin/main" → "origin"
+        let remote_name = upstream_name.split('/').next().unwrap_or("origin").to_string();
+        (Some(remote_name), ahead, behind, true)
+    } else {
+        (None, 0, 0, false)
+    };
+
+    Ok(RepoStatus { branch, remote, ahead, behind, has_remote })
+}
+
+// ─── helpers ──────────────────────────────────────────────────────────────────
+
+fn collect_hunks(diff: git2::Diff<'_>) -> Result<Vec<DiffHunk>, String> {
     let hunks: RefCell<Vec<DiffHunk>> = RefCell::new(Vec::new());
 
     diff.foreach(
@@ -318,10 +495,7 @@ fn git_file_diff(
                 .unwrap_or("")
                 .trim_end()
                 .to_string();
-            hunks.borrow_mut().push(DiffHunk {
-                header,
-                lines: Vec::new(),
-            });
+            hunks.borrow_mut().push(DiffHunk { header, lines: Vec::new() });
             true
         }),
         Some(&mut |_, _, line| {
@@ -345,14 +519,12 @@ fn git_file_diff(
             }
             true
         }),
-    )
-    .map_err(map_err)?;
+    ).map_err(map_err)?;
 
-    Ok(FileDiff {
-        path: file_path,
-        hunks: hunks.into_inner(),
-    })
+    Ok(hunks.into_inner())
 }
+
+// ─── app entry ────────────────────────────────────────────────────────────────
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -364,6 +536,15 @@ pub fn run() {
             git_commits,
             git_commit_detail,
             git_file_diff,
+            git_status,
+            git_workdir_diff,
+            git_stage,
+            git_unstage,
+            git_stage_all,
+            git_discard,
+            git_commit,
+            git_push,
+            git_repo_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

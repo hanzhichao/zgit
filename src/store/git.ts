@@ -49,35 +49,84 @@ export interface FileDiff {
   hunks: DiffHunk[];
 }
 
+export interface StatusEntry {
+  path: string;
+  staged: boolean;
+  status: "added" | "modified" | "deleted" | "renamed" | "untracked" | "conflicted";
+}
+
+export interface RepoStatus {
+  branch: string;
+  remote: string | null;
+  ahead: number;
+  behind: number;
+  has_remote: boolean;
+}
+
+export type MainTab = "history" | "changes";
+
 interface GitStore {
+  // repo
   repoPath: string | null;
+  repoStatus: RepoStatus | null;
+  // branches
   branches: BranchInfo[];
-  commits: CommitInfo[];
   selectedBranch: string | null;
+  // history view
+  commits: CommitInfo[];
   selectedCommit: CommitInfo | null;
   commitDetail: CommitDetail | null;
   selectedFile: FileChange | null;
   fileDiff: FileDiff | null;
+  // changes (working tree) view
+  activeTab: MainTab;
+  statusEntries: StatusEntry[];
+  selectedStatusEntry: StatusEntry | null;
+  workdirDiff: FileDiff | null;
+  commitMessage: string;
+  committing: boolean;
+  pushing: boolean;
+  // global
   loading: boolean;
   error: string | null;
 
+  // actions
   openRepo: (path: string) => Promise<void>;
   loadBranches: () => Promise<void>;
   loadCommits: (branch?: string, skip?: number) => Promise<void>;
   selectBranch: (branch: string) => void;
   selectCommit: (commit: CommitInfo) => Promise<void>;
   selectFile: (file: FileChange) => Promise<void>;
+  setActiveTab: (tab: MainTab) => void;
+  loadStatus: () => Promise<void>;
+  selectStatusEntry: (entry: StatusEntry) => Promise<void>;
+  stageFile: (path: string) => Promise<void>;
+  unstageFile: (path: string) => Promise<void>;
+  stageAll: () => Promise<void>;
+  discardFile: (path: string) => Promise<void>;
+  commitChanges: () => Promise<void>;
+  pushChanges: () => Promise<void>;
+  setCommitMessage: (msg: string) => void;
+  loadRepoStatus: () => Promise<void>;
 }
 
 export const useGitStore = create<GitStore>((set, get) => ({
   repoPath: null,
+  repoStatus: null,
   branches: [],
-  commits: [],
   selectedBranch: null,
+  commits: [],
   selectedCommit: null,
   commitDetail: null,
   selectedFile: null,
   fileDiff: null,
+  activeTab: "history",
+  statusEntries: [],
+  selectedStatusEntry: null,
+  workdirDiff: null,
+  commitMessage: "",
+  committing: false,
+  pushing: false,
   loading: false,
   error: null,
 
@@ -85,9 +134,13 @@ export const useGitStore = create<GitStore>((set, get) => ({
     set({ loading: true, error: null });
     try {
       await invoke("git_open", { path });
-      set({ repoPath: path });
-      await get().loadBranches();
-      await get().loadCommits();
+      set({ repoPath: path, commits: [], branches: [], statusEntries: [] });
+      await Promise.all([
+        get().loadBranches(),
+        get().loadCommits(),
+        get().loadStatus(),
+        get().loadRepoStatus(),
+      ]);
     } catch (e) {
       set({ error: String(e) });
     } finally {
@@ -114,7 +167,7 @@ export const useGitStore = create<GitStore>((set, get) => ({
       const commits = await invoke<CommitInfo[]>("git_commits", {
         path: repoPath,
         branch: branch ?? null,
-        limit: 200,
+        limit: 300,
         skip,
       });
       set({ commits });
@@ -159,5 +212,134 @@ export const useGitStore = create<GitStore>((set, get) => ({
     } catch (e) {
       set({ error: String(e) });
     }
+  },
+
+  setActiveTab: (tab: MainTab) => {
+    set({ activeTab: tab });
+    if (tab === "changes") {
+      void get().loadStatus();
+    }
+  },
+
+  loadStatus: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      const statusEntries = await invoke<StatusEntry[]>("git_status", { path: repoPath });
+      set({ statusEntries });
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  loadRepoStatus: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      const repoStatus = await invoke<RepoStatus>("git_repo_status", { path: repoPath });
+      set({ repoStatus });
+    } catch (e) {
+      // non-fatal — repo might have no commits yet
+    }
+  },
+
+  selectStatusEntry: async (entry: StatusEntry) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    set({ selectedStatusEntry: entry, workdirDiff: null });
+    try {
+      const diff = await invoke<FileDiff>("git_workdir_diff", {
+        path: repoPath,
+        filePath: entry.path,
+        staged: entry.staged,
+      });
+      set({ workdirDiff: diff });
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  stageFile: async (path: string) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await invoke("git_stage", { path: repoPath, filePath: path });
+      await get().loadStatus();
+      await get().loadRepoStatus();
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  unstageFile: async (path: string) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await invoke("git_unstage", { path: repoPath, filePath: path });
+      await get().loadStatus();
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  stageAll: async () => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await invoke("git_stage_all", { path: repoPath });
+      await get().loadStatus();
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  discardFile: async (path: string) => {
+    const { repoPath } = get();
+    if (!repoPath) return;
+    try {
+      await invoke("git_discard", { path: repoPath, filePath: path });
+      await get().loadStatus();
+    } catch (e) {
+      set({ error: String(e) });
+    }
+  },
+
+  commitChanges: async () => {
+    const { repoPath, commitMessage } = get();
+    if (!repoPath || !commitMessage.trim()) return;
+    set({ committing: true, error: null });
+    try {
+      await invoke("git_commit", { path: repoPath, message: commitMessage.trim() });
+      set({ commitMessage: "" });
+      await Promise.all([
+        get().loadStatus(),
+        get().loadCommits(),
+        get().loadBranches(),
+        get().loadRepoStatus(),
+      ]);
+    } catch (e) {
+      set({ error: String(e) });
+    } finally {
+      set({ committing: false });
+    }
+  },
+
+  pushChanges: async () => {
+    const { repoPath, repoStatus } = get();
+    if (!repoPath || !repoStatus) return;
+    set({ pushing: true, error: null });
+    try {
+      const remote = repoStatus.remote ?? "origin";
+      await invoke("git_push", { path: repoPath, remote, branch: repoStatus.branch });
+      await get().loadRepoStatus();
+    } catch (e) {
+      set({ error: String(e) });
+    } finally {
+      set({ pushing: false });
+    }
+  },
+
+  setCommitMessage: (msg: string) => {
+    set({ commitMessage: msg });
   },
 }));
